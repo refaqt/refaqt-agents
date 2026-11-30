@@ -32,6 +32,9 @@ Quick reference (kebab-case means lowercase words with hyphens; semver means sem
 | Git tag | `v1.2.0` |
 | FreeCAD `Comment` | `Module: <slug> — see okh.toml` (no per-release bump) |
 | Drawing export | Title block `Rev: <semver>` at export time |
+| Generic SysML `part def` for a job | `abstract`, a job word, no brand: `LinearGuide`, `ReadHead`, `MotorForcer` |
+| Brand realisation `part def` | `<Brand><Series><Job>` in `realisations.sysml` only: `HiwinQe15Guide` |
+| Role module for a job | kebab-case job: `linear-guide`, `linear-encoder`, never the product |
 
 ## Mandatory validation
 

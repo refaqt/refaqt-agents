@@ -78,6 +78,29 @@ The CAD parameter that follows from it names it as its source
 `requirement`. When you rename or remove the requirement, update that row in
 the same change, or the check fails.
 
+### Generic parts, realisations and variations
+
+A bought part fills a job: guide the carriage, measure the position, drive the
+axis. Model the job, not the brand. A different brand must not change the model
+of the job.
+
+- **Generic part:** `abstract part def LinearGuide { ... }`. Its name and its
+  `doc` name no brand. Its attributes are the values our design needs from any
+  part: height, hole pitch, envelope, gap, ratings. Requirements trace to it with
+  `satisfy`.
+- **Interface from our side:** the `port def` describes our pocket, holes and
+  frame. It is the same for every brand and sits on the generic part. A value
+  that differs per brand is an attribute, not a number in the port.
+- **Realisation:** one per approved brand, in `architecture/realisations.sysml`
+  only: `part def HiwinQe15Guide :> LinearGuide { attribute :>> blockHolePitch = 26 [mm]; }`.
+  `:>` specialises, `:>>` sets the value. Cite the data sheet page in the `doc`.
+- **Variation:** the parent keeps every approved brand alive with
+  `variation part guide : LinearGuide { variant part hiwin : HiwinQe15Guide; ... }`.
+  A named configuration picks one: `part :>> guide = guide::hiwin;`.
+
+Full example: [reference.md](reference.md#generic-parts-realisations-and-variations).
+In a DOQS repository, follow `doqs/docs/requirements-to-cad.md`.
+
 ### Change impact
 
 When a requirement or interface changes:
@@ -93,6 +116,7 @@ When a requirement or interface changes:
 - [ ] IDs stable and meaningful
 - [ ] No requirements with no links (orphan requirements)
 - [ ] Interfaces have units and constraints
+- [ ] No brand in an abstract part: brand names appear only in realisations
 - [ ] Safety-related requirements tagged for `product-compliance`
 - [ ] Export readable for people who do not use the modeling tool (HTML/PDF/SysML v2 views)
 

@@ -79,6 +79,8 @@ Key rule: master sketches must live in a dedicated `PartDesign::Body` with their
 
 Part container rule: when you create a new part, put a Part container (`App::Part`) at the top of the document. Put every `PartDesign::Body` inside it. In a build script, use `body(doc)` from `cad_build`. It returns a Body that is already inside the Part. If a Body sits outside a Part, the build stops and `validate_cad.py` fails. Assembly documents do not follow this rule. These are files under `cad/assemblies/` or files that hold an `Assembly::AssemblyObject`. They keep master sketches in a `Body_master` inside a plain group. See [`doqs/docs/decisions/2026-10-01_part-container-on-top.md`](https://github.com/refaqt/doqs/blob/main/docs/decisions/2026-10-01_part-container-on-top.md).
 
+Bought-part rule: a bought part that fills a job (a guide, an encoder, a motor) is placed in the document of its role module, against that document's `IF_` frames. The parent assembly joins only to those frames, never to a supplier face or to frames around supplier geometry. A brand switch then changes one document. Values that our parts take from a bought part reach the sketches only through parameter aliases with basis `catalogue`, never as typed numbers. See `doqs/docs/requirements-to-cad.md`.
+
 Visibility rule: a new part or assembly must open visible. `run()` in `cad_build` does this for you. If you create objects another way, for example through the FreeCAD connection, set `Visibility = True` on each new `App::Part`, `PartDesign::Body`, `Assembly::AssemblyObject` and `App::Link`, and on the `Tip` of each new Body. Keep the coordinate system hidden: the `Origin` and its axes, planes and point stay `Visibility = False`.
 
 ## Think parametric: every dimension has a reason
@@ -196,6 +198,9 @@ from a catalogue, a datasheet, or a drawing.
    - checked symmetry where the real part is symmetric;
    - compared it with the reference model or the real part;
    - shown the user a picture of it.
+6. **Use it through its job.** When the model is used in a design, place it in the role module's
+   document against the job's `IF_` frames, and give every value our parts take from it a
+   parameter alias. See `doqs/docs/requirements-to-cad.md`.
 
 ### FreeCAD jobs and files
 

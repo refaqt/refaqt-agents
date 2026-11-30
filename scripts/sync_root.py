@@ -73,6 +73,8 @@ PROFILES = {
         "rows": [
             "| change modules, parts, the BOM, CAD models or variants | `doqs/docs/using-doqs.md`; "
             "its table names the one page you need |",
+            "| add, choose or switch a bought part that carries requirements (guide, encoder, motor) "
+            "| `doqs/docs/requirements-to-cad.md` |",
             "| finish work before a pull request | run `./doqs.sh pre-pr` (generate, check, save the models) |",
         ],
         "cursor": ["refaqt-core.mdc", "refaqt-doqs-naming.mdc", "refaqt-freecad.mdc"],
