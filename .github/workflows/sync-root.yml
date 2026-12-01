@@ -9,9 +9,11 @@
 # machine repository it also runs doqs' installer, which writes the doqs and
 # SysON launchers, setup-tooling.sh and .bat, and the session hook.
 #
-# When a file changed, it opens one pull request (or updates the open one). When
-# nothing changed, it closes an old sync pull request. It never writes to a
-# default branch, and it uses no AI: the same templates always give the same files.
+# When a file changed, it opens one pull request (or updates the open one) and
+# merges it, or sets it to merge when the checks pass. When nothing changed, it
+# closes an old sync pull request. It never pushes to a default branch directly:
+# every change goes through a pull request and the repository's own rules. It
+# uses no AI: the same templates always give the same files.
 #
 # It uses the GitHub App "Refaqt file sync", the same App as the old sync job in
 # refaqt/.github. It needs the organization variable SYNC_APP_ID and the
@@ -81,6 +83,9 @@ jobs:
           # Comma-separated GitHub logins. They are assigned to each sync pull
           # request and asked to review it. Empty means nobody.
           SYNC_PR_ASSIGNEES: ${{ vars.SYNC_PR_ASSIGNEES }}
+          # Merge each sync pull request automatically. Set the organization
+          # variable SYNC_AUTO_MERGE to false to merge by hand.
+          SYNC_AUTO_MERGE: ${{ vars.SYNC_AUTO_MERGE || 'true' }}
         run: |
           set -euo pipefail
           # Commits made with the App token show up as the App.

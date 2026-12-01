@@ -12,13 +12,17 @@
 # at their latest main, the same versions that agent sessions use.
 #
 # - Something changed: commit on BRANCH and open a pull request, or update the
-#   one that is open.
+#   one that is open. Then merge it automatically (see SYNC_AUTO_MERGE).
 # - Nothing changed: close an old sync pull request, if one is open.
 # - DRY_RUN=true: only list what would change.
 #
 # Optional: SYNC_PR_ASSIGNEES, a comma-separated list of GitHub logins. These
 # people are assigned to the pull request and asked to review it, so it shows
 # up in their own list of pull requests.
+#
+# Optional: SYNC_AUTO_MERGE, default true. The pull request is merged as soon as
+# the repository's own rules allow it: right away, or with GitHub's auto-merge
+# when required checks must pass first. Set it to false to merge by hand.
 
 set -euo pipefail
 org="$1"; repo="$2"; branch="$3"; kit_sha="${4:-main}"; dry_run="${5:-false}"
@@ -82,6 +86,29 @@ assign_people() {
     || echo "::warning::$repo: could not assign the pull request to $SYNC_PR_ASSIGNEES."
 }
 
+# Merge the pull request. If the repository needs checks or reviews first,
+# turn on GitHub's auto-merge, so GitHub merges it when they pass. A failure
+# here only gives a warning: the pull request stays open for a person.
+merge_pr() {
+  [ "${SYNC_AUTO_MERGE:-true}" = "true" ] || return 0
+  local try
+  # GitHub needs a few seconds to decide if a new pull request can merge.
+  for try in 1 2 3; do
+    if gh pr merge "$branch" --repo "$org/$repo" --auto --merge --delete-branch; then
+      echo "- $repo: merged, or set to merge when the checks pass" >> "$summary"
+      return 0
+    fi
+    # Auto-merge can be off in the repository settings. Then try a plain merge.
+    if gh pr merge "$branch" --repo "$org/$repo" --merge --delete-branch; then
+      echo "- $repo: merged" >> "$summary"
+      return 0
+    fi
+    sleep $((try * 5))
+  done
+  echo "::warning::$repo: could not merge the sync pull request. A person must merge it."
+  echo "- $repo: **not merged**, a person must merge it" >> "$summary"
+}
+
 git checkout -q -B "$branch"
 git commit -q -m "chore(agents): sync the shared files with the kit
 
@@ -92,6 +119,7 @@ git push -q --force origin "$branch"
 if [ -n "$open_pr" ]; then
   echo "$repo: updated pull request #$open_pr."
   assign_people
+  merge_pr
   exit 0
 fi
 
@@ -107,7 +135,7 @@ Every Refaqt repository shows its agents the same short rules and uses the same 
 
 ## What you need to do
 
-Read the changes and merge. Do not edit these files by hand: change the kit, or \`.agents-local/\` in this repository.
+Nothing, in most cases. The sync job merges this pull request itself as soon as the repository's checks allow it. If it is still open, read the changes and merge. Do not edit these files by hand: change the kit, or \`.agents-local/\` in this repository.
 
 ## How it was checked
 
@@ -124,3 +152,4 @@ ${changed}
 </details>"
 echo "$repo: opened a pull request."
 assign_people
+merge_pr

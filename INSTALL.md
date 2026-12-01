@@ -75,8 +75,12 @@ every Monday, and when you start it by hand.
 - In every repository it runs `sync_root.py` and the mistakes index.
 - In a machine repository it also runs doqs' installer. That writes `doqs.sh`, `doqs.bat`,
   `syson.*`, `setup-tooling.sh`, `setup-tooling.bat`, the session hook and the doqs settings.
-- When something changed, it opens one pull request from the branch `refaqt-agent-files`. A
-  person merges it. When nothing changed, it closes an old sync pull request.
+- When something changed, it opens one pull request from the branch `refaqt-agent-files`, and
+  merges it. If the repository needs checks or a review first, it turns on GitHub's auto-merge,
+  so GitHub merges the pull request when they pass. If neither works, for example because
+  auto-merge is off in the repository settings and a check is still running, the pull request
+  stays open for a person, and the run's summary says "not merged". When nothing changed, it
+  closes an old sync pull request.
 - It uses no AI, and an agent can change it from a cloud session.
 
 It uses the GitHub App "Refaqt file sync", which is installed on every Refaqt repository. One
@@ -99,6 +103,9 @@ To see the sync pull requests in your own list on GitHub, set who gets them:
 The job then assigns each sync pull request to these people and asks them to review it. It also
 does this for a pull request that is already open, at the next run. Without the variable, you can
 still find them all with this search on GitHub: `is:pr is:open org:refaqt head:refaqt-agent-files`.
+
+To merge the sync pull requests by hand instead, add the organization variable
+`SYNC_AUTO_MERGE` with the value `false`, and give `refaqt-agents` access to it.
 
 To try it: open **Actions** in this repository, choose "Sync shared agent files", then **Run
 workflow**. Tick "Only report what would change" the first time. The run's summary lists each
