@@ -119,6 +119,70 @@ BDD / IBD as source      // forbidden — use .sysml + SysML v2 views
 3. Produce SysML v2 text (and SysML v2 views if needed).
 4. Do not leave v1 keywords in comments, diagram titles, or file names as if they were the language.
 
+## Generic parts, realisations and variations
+
+A job that a bought part fills is an abstract part. Each approved brand is a
+realisation that specialises it. The parent keeps all approved brands alive as
+variants, and a named configuration picks one. Only `realisations.sysml` names a
+brand.
+
+```sysml
+// architecture/linear-guide.sysml: the job, no brand
+package LinearGuide {
+    private import ISQ::*;
+    private import SI::*;
+
+    port def BlockMountInterface_v2 {
+        doc /* Our side: the pocket floor under each block, two tapped holes. */
+        attribute holePitch : LengthValue;    // set by the realisation
+    }
+
+    abstract part def LinearGuide {
+        doc /* Guides the carriage on the base: two rails, four blocks. */
+        attribute railToBlockTop : LengthValue;   // rail foot to block top
+        attribute blockHolePitch : LengthValue;
+        attribute blockLength : LengthValue;      // with the lubrication unit
+        port blockMount : ~BlockMountInterface_v2;
+    }
+}
+
+// architecture/realisations.sysml: the only file with a brand
+package LinearGuideRealisations {
+    private import LinearGuide::*;
+
+    part def HiwinQe15Guide :> LinearGuide {
+        doc /* HIWIN EGR15U rail + QEH15SA block. Data sheet page: cite it. */
+        attribute :>> railToBlockTop = 24 [mm];
+        attribute :>> blockHolePitch = 26 [mm];
+    }
+    part def ThkSsr15xvGuide :> LinearGuide {
+        doc /* THK SSR15 rail + SSR15XV block. Data sheet page: cite it. */
+        attribute :>> railToBlockTop = 24 [mm];
+        attribute :>> blockHolePitch = 26 [mm];
+    }
+}
+
+// architecture/configurations.sysml: variants and the named choices
+package StageConfigurations {
+    private import LinearGuide::*;
+    private import LinearGuideRealisations::*;
+
+    part def CompactStage {
+        variation part guide : LinearGuide {
+            variant part hiwin : HiwinQe15Guide;
+            variant part thk : ThkSsr15xvGuide;
+        }
+    }
+    part stageHiwin : CompactStage {
+        part :>> guide = guide::hiwin;
+    }
+}
+```
+
+The numbers above only show the shape. Take real values from the maker's data
+sheet. Requirements trace to `LinearGuide` with `satisfy`. Each realisation is
+checked against them before it is approved.
+
 ## Standards and further reading
 
 Prefer the Object Management Group (OMG) SysML v2 and KerML specifications over SysML v1 textbooks, UML references, or vendor v1 tutorials. When searching, include **“SysML v2”** and **KerML**. Ignore search results that are SysML 1.x / UML 2 unless you are only mapping old terms.
