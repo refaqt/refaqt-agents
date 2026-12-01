@@ -78,6 +78,9 @@ jobs:
           BRANCH: refaqt-agent-files
           DRY_RUN: ${{ inputs.dry_run == true }}
           ONLY: ${{ inputs.repository }}
+          # Comma-separated GitHub logins. They are assigned to each sync pull
+          # request and asked to review it. Empty means nobody.
+          SYNC_PR_ASSIGNEES: ${{ vars.SYNC_PR_ASSIGNEES }}
         run: |
           set -euo pipefail
           # Commits made with the App token show up as the App.
