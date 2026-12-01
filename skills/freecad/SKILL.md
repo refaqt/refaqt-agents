@@ -13,6 +13,7 @@ Stay current with the latest FreeCAD version and its documentation. Help debug F
 - FreeCAD modeling, assembly, or workbench questions
 - `.FCStd` design failures, recompute errors, or broken links or Binders
 - PartDesign, Assembly, TechDraw, FEM (finite element analysis), or addon/workbench issues
+- For a FEM study, also use skill `simulation`: re-run the case that exists with `doqs sim`, do not build a new one
 - Macros, spreadsheets, or top-down design with master sketches (one sketch drives many parts)
 - The user asks why a FreeCAD feature or workflow is not working
 - You model a bought part from a supplier catalogue, datasheet, or drawing
