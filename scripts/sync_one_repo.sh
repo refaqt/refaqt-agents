@@ -15,6 +15,10 @@
 #   one that is open.
 # - Nothing changed: close an old sync pull request, if one is open.
 # - DRY_RUN=true: only list what would change.
+#
+# Optional: SYNC_PR_ASSIGNEES, a comma-separated list of GitHub logins. These
+# people are assigned to the pull request and asked to review it, so it shows
+# up in their own list of pull requests.
 
 set -euo pipefail
 org="$1"; repo="$2"; branch="$3"; kit_sha="${4:-main}"; dry_run="${5:-false}"
@@ -69,6 +73,15 @@ echo "$changed"
 } >> "$summary"
 [ "$dry_run" = "true" ] && exit 0
 
+# Assign the pull request and ask for a review, so it shows up for a person.
+# A failure here only gives a warning: the files are already pushed.
+assign_people() {
+  [ -n "${SYNC_PR_ASSIGNEES:-}" ] || return 0
+  gh pr edit "$branch" --repo "$org/$repo" \
+    --add-assignee "$SYNC_PR_ASSIGNEES" --add-reviewer "$SYNC_PR_ASSIGNEES" \
+    || echo "::warning::$repo: could not assign the pull request to $SYNC_PR_ASSIGNEES."
+}
+
 git checkout -q -B "$branch"
 git commit -q -m "chore(agents): sync the shared files with the kit
 
@@ -78,6 +91,7 @@ git push -q --force origin "$branch"
 
 if [ -n "$open_pr" ]; then
   echo "$repo: updated pull request #$open_pr."
+  assign_people
   exit 0
 fi
 
@@ -109,3 +123,4 @@ ${changed}
 
 </details>"
 echo "$repo: opened a pull request."
+assign_people

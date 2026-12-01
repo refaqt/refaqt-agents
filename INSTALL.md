@@ -89,6 +89,17 @@ setting is needed once: give this repository access to the App's key.
 4. On the **Variables** tab, open `SYNC_APP_ID`. If it is limited to some repositories, add
    `refaqt-agents` there too.
 
+To see the sync pull requests in your own list on GitHub, set who gets them:
+
+1. In the same **Variables** tab, click **New organization variable**.
+2. Name: `SYNC_PR_ASSIGNEES`. Value: your GitHub login, for example `octocat`. For more people,
+   separate the logins with commas.
+3. Give `refaqt-agents` access to it, and save.
+
+The job then assigns each sync pull request to these people and asks them to review it. It also
+does this for a pull request that is already open, at the next run. Without the variable, you can
+still find them all with this search on GitHub: `is:pr is:open org:refaqt head:refaqt-agent-files`.
+
 To try it: open **Actions** in this repository, choose "Sync shared agent files", then **Run
 workflow**. Tick "Only report what would change" the first time. The run's summary lists each
 repository and its files.
