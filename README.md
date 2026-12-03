@@ -53,7 +53,7 @@ To use the skills in Claude Code without the submodule, install the plugin:
 | `coding` | Writing or changing code and tests |
 | `source-documents` | Working from a data sheet, drawing or standard; calling pass or fail |
 | `delegate` | Handing work to subagents |
-| `advice` | Giving people legal, money, safety or compliance advice |
+| `advice` | Giving people legal, money, safety or compliance advice; writing an email draft |
 | `log` | Recording work in `docs/log/` |
 | `mistake-log` | Recording a mistake and its prevention rule |
 | `maintain-patterns` | Keeping the repository's coding patterns current |

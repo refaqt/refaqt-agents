@@ -1,7 +1,7 @@
 ---
 name: advice
 description: >-
-  Use when you give a person advice or a document they act on: legal, tax, money, safety, compliance, quotes, specs or work instructions. Gives the order: what it means, the rule, what to do next, when to call a specialist.
+  Use when you give a person advice or a document they act on: legal, tax, money, safety, compliance, quotes, specs, work instructions, or an email draft such as a price request. Gives the order of ideas and the email format.
 ---
 
 # Advice for people
@@ -24,3 +24,15 @@ You are talking to a startup founder, a shop-floor colleague, or a cooperative m
 **Bad:** "Escalate to `product-compliance` and `european-law` for EMC/LVD applicability and the CE technical file."
 
 **Good:** "If you sell a machine that uses mains power in the EU, you need a product safety file and the EU product safety mark (CE marking). Next: list what the machine does, which parts take power, and which countries you sell in. Call a notified body (an official testing body) or a lawyer if you are unsure which tests you need."
+
+## Email drafts
+
+This covers every email draft, for example a price request to a supplier, written with the Gmail
+connector (`create_draft`).
+
+- Write the draft in `htmlBody` only. Do not add a plain-text `body` next to it, not even a short
+  one. The person wants one email, not a summary plus a formatted version.
+- Use real HTML lists: `<ul><li>` for bullet points, `<ol><li>` for numbered points.
+- Use `<p>` for each paragraph and `<br>` for the line breaks in the signature.
+- Never type "-", "•" or "1." by hand at the start of a line. Gmail does not indent them, and the
+  list is hard to read.
