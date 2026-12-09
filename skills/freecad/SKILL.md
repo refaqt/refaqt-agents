@@ -84,6 +84,8 @@ Bought-part rule: a bought part that fills a job (a guide, an encoder, a motor) 
 
 Visibility rule: a new part or assembly must open visible. `run()` in `cad_build` does this for you. If you create objects another way, for example through the FreeCAD connection, set `Visibility = True` on each new `App::Part`, `PartDesign::Body`, `Assembly::AssemblyObject` and `App::Link`, and on the `Tip` of each new Body. Keep the coordinate system hidden: the `Origin` and its axes, planes and point stay `Visibility = False`.
 
+Hidden-frame rule: every interface frame (`IF_…`, a `Part::LocalCoordinateSystem`), its axes, planes and point, and every assembly joint are saved hidden. Shown, they cover the parts in every assembly that links the part. Joints still attach to hidden frames; to see one while you work, select it and press the space bar, and hide it again before you save. `doqs hide-frames` hides them all in the saved files without FreeCAD; close or reload the documents in FreeCAD first. `doqs check` warns about a visible frame or joint, and fails with `--strict-visibility`. See [`doqs/docs/decisions/2026-12-09_frames-and-joints-saved-hidden.md`](https://github.com/refaqt/doqs/blob/main/docs/decisions/2026-12-09_frames-and-joints-saved-hidden.md).
+
 ## Think parametric: every dimension has a reason
 
 Every size in a machine has a reason. It comes from a requirement, from a part
