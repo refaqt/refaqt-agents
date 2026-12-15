@@ -98,6 +98,7 @@ FreeCAD "SubShapeBinder" circular dependency
 |-----|------|------|
 | Master sketches in Body | `doqs/docs/decisions/2026-06-24_freecad-master-sketches-body.md` | Assembly Insert failures, Binder cycles |
 | Every dimension has a reason | `doqs/docs/decisions/2026-10-06_every-dimension-has-a-source.md` | Parameter sources, fully constrained sketches, linked dimensions |
+| Prove an assembly in a fresh session | `doqs/docs/agent-cad.md` (section of that name), `doqs/docs/mistakes/2026-12-15_checks-missed-frames-outside-the-part.md` | Joint references that do not resolve, redundant joints, `doqs check --solve` |
 | Architecture (top-down) | `doqs/docs/architecture.md` | Module layout, params.csv → Spreadsheet |
 
 ## Reporting bugs (for the user)

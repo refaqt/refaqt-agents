@@ -63,6 +63,8 @@ Task progress:
 | Symptom | First checks |
 |---------|----------------|
 | Part missing from Assembly Insert | Binder/link cycles; part not in `App::Part`; unsaved external file |
+| Joint "Reference1 … is bad", or `'NoneType' object has no attribute 'Label'` in the joint editor | The joint's frame is not inside the linked `App::Part`: the assembly links `base#Part` and cannot find it |
+| Joints marked redundant or conflicting, but the solve works | A body that moves has more than one motion joint, for example a Slider on every guide block |
 | Recompute failed / red features | Sketch constraints, missing references, tip not set |
 | Binder shows broken link | Target moved or renamed; document path changed; copy-paste broke the external reference |
 | PartDesign "tip" errors | Body tip not on the last feature; feature order is wrong |
@@ -83,6 +85,10 @@ Part container rule: when you create a new part, put a Part container (`App::Par
 Bought-part rule: a bought part that fills a job (a guide, an encoder, a motor) is placed in the document of its role module, against that document's `IF_` frames. The parent assembly joins only to those frames, never to a supplier face or to frames around supplier geometry. A brand switch then changes one document. Values that our parts take from a bought part reach the sketches only through parameter aliases with basis `catalogue`, never as typed numbers. See `doqs/docs/requirements-to-cad.md`.
 
 Visibility rule: a new part or assembly must open visible. `run()` in `cad_build` does this for you. If you create objects another way, for example through the FreeCAD connection, set `Visibility = True` on each new `App::Part`, `PartDesign::Body`, `Assembly::AssemblyObject` and `App::Link`, and on the `Tip` of each new Body. Keep the coordinate system hidden: the `Origin` and its axes, planes and point stay `Visibility = False`.
+
+Frame rule: every interface frame (`IF_…`) sits inside the Part. An assembly links a part through its Part (`base#Part`) and looks for a joint's frame inside that Part only. FreeCAD also loads a linked part only partly (the Part and what it needs), so a frame outside the Part is not even loaded. Make frames with `frame()` from `cad_build`, or with `part.addObject(...)`. `doc.addObject(...)` alone puts the frame at the top of the document. `validate_cad.py` fails a frame outside the Part, and a joint whose frame its link cannot reach.
+
+Joint rule: one body that moves gets exactly one motion joint. For a carriage on several guide blocks: one Slider (on the reference rail), and the other blocks only Fixed to the carriage. Each extra Slider closes a loop through the carriage and the rails, and FreeCAD marks those joints as redundant and conflicting.
 
 Hidden-frame rule: every interface frame (`IF_…`, a `Part::LocalCoordinateSystem`), its axes, planes and point, and every assembly joint are saved hidden. Shown, they cover the parts in every assembly that links the part. Joints still attach to hidden frames; to see one while you work, select it and press the space bar, and hide it again before you save. `doqs hide-frames` hides them all in the saved files without FreeCAD; close or reload the documents in FreeCAD first. `doqs check` warns about a visible frame or joint, and fails with `--strict-visibility`. See [`doqs/docs/decisions/2026-12-09_frames-and-joints-saved-hidden.md`](https://github.com/refaqt/doqs/blob/main/docs/decisions/2026-12-09_frames-and-joints-saved-hidden.md).
 
@@ -151,7 +157,9 @@ time you create or change a model.
      user asks for it.
 8. **Check before you say done.** Look for sketches that are not fully
    constrained and for sizes without an expression. Report what is left to the
-   user. "It looks right" is not the check.
+   user. "It looks right" is not the check. After a scripted edit of a part or
+   an assembly, also run the checks in
+   [After a scripted edit](#after-a-scripted-edit-prove-the-tree-and-the-assembly).
 
 ### When `doqs/` is present: parameter sources and the check
 
@@ -170,6 +178,39 @@ time you create or change a model.
   `--strict-parametric` they fail.
 - Read `doqs/docs/decisions/2026-10-06_every-dimension-has-a-source.md` and the
   section "Every dimension has a reason" in `doqs/docs/agent-cad.md`.
+
+## After a scripted edit: prove the tree and the assembly
+
+A script can put an object in the wrong place in the model tree, and a joint can still look fine
+in your own session. Check these after every scripted edit, before you say done:
+
+```
+After a scripted edit:
+- [ ] Every IF_ frame has the Part as parent: frame.getParentGeoFeatureGroup().Name == "Part"
+      (the name of the part's App::Part)
+- [ ] The assembly is proved in a fresh state (see below), not in the session you edited in
+- [ ] Every joint reference resolves: UtilsAssembly.getObject(joint.Reference1) is not None,
+      and the same for Reference2
+- [ ] solve() returns 0
+- [ ] No redundant or conflicting joints: with the assembly in edit mode, solve, then run
+      Assembly_SelectRedundantConstraints and Assembly_SelectConflictingConstraints.
+      Neither may select a joint
+```
+
+**`solve() == 0` is not proof of a clean assembly.** Redundant joints that agree with each other
+still return 0. In FreeCAD 26.3 only the two window commands above show them: the solver's list is
+not open to Python.
+
+**Prove an assembly in a fresh state.** Close the documents, then open only the assembly file. The
+linked parts then load partly, the way they do for a person who opens the assembly. A check in a
+session where the part document is fully open does not count: it can find a frame that the
+assembly cannot. Restore the positions after a test solve (`solve(True)`, then `undoSolve()`), and
+save nothing.
+
+When `doqs/` is present, `bash doqs.sh check --solve` does all of this: it opens each assembly in
+a fresh FreeCADCmd session, and asks the FreeCAD window for redundant joints when one answers.
+`bash doqs.sh pre-pr` runs it when a window answers. See `doqs/docs/agent-cad.md`, section
+"Prove an assembly in a fresh session".
 
 ## Modelling a part from a supplier drawing
 
@@ -226,6 +267,12 @@ from a catalogue, a datasheet, or a drawing.
     **FreeCAD MCP** toolbar, once.
   - Tell the user in one line which way you chose and why.
   - See `doqs/docs/agent-cad.md`, section "Headless or MCP: the agent decides".
+- Before you edit in the window, check that each open document is the file you mean
+  (`doc.FileName`, `doc.Partial` for each document in `FreeCAD.listDocuments()`):
+  - its path is in the checkout you work in. A git worktree is a different path, so a window
+    can hold the copy from another checkout;
+  - it is not partly loaded (`doc.Partial` is false). FreeCAD loads a part that an assembly links
+    only partly. Open it fully with `App.openDocument(path)` before you change it.
 - A test must not change a model file. Do not open a model with `openDocument` in a test and then
   let anything save it. Open a copy, or close the document without saving.
 - When you edit models in the open FreeCAD window through the FreeCAD MCP server, save those
@@ -234,6 +281,10 @@ from a catalogue, a datasheet, or a drawing.
   so unsaved changes never reach the pull request. Save only documents that already have a file in
   the repository, and tell the user which files you saved. A new document with no file name needs
   a name: ask the user.
+- Save only documents you changed. FreeCAD can mark a document as changed only because an assembly
+  loaded it through a link. Never save such a document, a partly loaded one, or one in a parts
+  library or a submodule: it belongs to another repository. `bash doqs.sh pre-pr` lists what it
+  would save and asks; ask the user, then run `bash doqs.sh pre-pr --yes`.
 - Compare the fingerprints with the saved ones before you commit. If a model changed and you did
   not mean to change it, stop and find out why.
 
